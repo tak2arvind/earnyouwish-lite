@@ -1,0 +1,61 @@
+{
+  "kind": "spec_vs_diff_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-25T11:40:18.528Z",
+  "summary": "The diff implements the majority of required features: NextDNS credential storage in the canister (REQ-1), backend API call on reward approval with rollback on failure (REQ-2), IC canister timer for 15-minute re-block (REQ-3), frontend UI for 'YouTube Unblocked' badge/countdown and error messages (REQ-4), and extensible reward type variant system (REQ-5). However, some specific acceptance criteria have gaps, particularly around the exact re-block failure handling and the precise error message dismissal behavior.",
+  "missing_requirements": [
+    {
+      "id": "REQ-3",
+      "requirement": "If the re-block API call fails, it is retried or logged as a canister error",
+      "reason": "The TimedRewardTimer frontend component silently ignores expiry errors, and while the backend canister timer is referenced, no evidence in the truncated backend diff shows retry logic or explicit canister-side error logging for the re-block API call failure case.",
+      "evidence": [
+        "frontend/src/components/TimedRewardTimer.tsx",
+        "backend/main.mo"
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "requirement": "The error message is dismissed or updated when the parent retries",
+      "reason": "The diff shows error toast messages are displayed on failure, but no explicit evidence of dismissal or update behavior when the parent retries the approval action is shown in the truncated ParentApprovalsTab.tsx.",
+      "evidence": [
+        "frontend/src/pages/ParentApprovalsTab.tsx"
+      ]
+    }
+  ],
+  "hallucinated_features": [
+    {
+      "description": "TimedRewardTimer frontend component that calls expireTimedReward mutation from the frontend when countdown reaches zero",
+      "reason": "REQ-3 specifies that the IC canister timer (not frontend polling) handles re-blocking and marks the claim as expired. The TimedRewardTimer component also calls the backend to mark the claim as expired from the frontend when the countdown ends, introducing frontend-driven expiry logic beyond what was requested.",
+      "evidence": [
+        "frontend/src/components/TimedRewardTimer.tsx",
+        "frontend/src/hooks/useQueries.ts"
+      ]
+    },
+    {
+      "description": "seedRewardTypeDomains backend call and createDefaultRewards seeding flow in the Settings tab",
+      "reason": "The frontend-file-summaries.txt mentions useCreateDefaultRewards calling seedRewardTypeDomains before createDefaultRewards. This seeding and initialization flow for domain mappings was not part of any stated requirement.",
+      "evidence": [
+        "frontend-file-summaries.txt",
+        "frontend/src/pages/ParentSettingsTab.tsx"
+      ]
+    },
+    {
+      "description": "Migration module for upgrading old reward records to include the rewardType field",
+      "reason": "A migration.mo file was added to handle schema migration from old rewards without rewardType to new rewards with rewardType. No migration requirement was specified in the build request.",
+      "evidence": [
+        "backend/migration.mo"
+      ]
+    }
+  ],
+  "confidence": 0.72,
+  "changed_files": [
+    "backend/main.mo",
+    "backend/migration.mo",
+    "frontend-file-summaries.txt",
+    "frontend/src/components/TimedRewardTimer.tsx",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/pages/ParentApprovalsTab.tsx",
+    "frontend/src/pages/ParentSettingsTab.tsx",
+    "project_state.json"
+  ]
+}

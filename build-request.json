@@ -1,0 +1,125 @@
+{
+  "kind": "build_request",
+  "title": "Fix NextDNS reward approval flow with backend API calls and canister timers",
+  "projectName": "EarnYouWish Lite",
+  "priority": "high",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "text": "Store NextDNS Profile ID and API Key in the Motoko canister (per-parent principal). Expose update and query endpoints: `saveNextDNSCredentials(profileId: Text, apiKey: Text)` and `getNextDNSCredentials() : async ?NextDNSCredentials`. The Settings tab on the parent dashboard must call these endpoints to save and display saved credentials.",
+      "target": "both",
+      "source": {
+        "messageIds": [
+          "msg-4",
+          "msg-6"
+        ],
+        "quotes": [
+          "parent enter their NextDNS Profile ID + API Key in a Settings tab on the dashboard to save to the canister"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Parent can enter and save NextDNS Profile ID and API Key from the Settings tab",
+        "Saved credentials persist in the canister across sessions",
+        "Credentials are never sent to or stored on the frontend beyond form state"
+      ]
+    },
+    {
+      "id": "REQ-2",
+      "text": "When the parent approves a 'Watch YouTube' reward claim in the Approvals tab, the backend canister must call the NextDNS API (using the stored credentials) to remove the YouTube domain from the profile's blocklist. If the API call succeeds, mark the reward claim as approved and return a success flag. If the API call fails, reverse the reward claim approval (set status back to pending) and return an error message indicating the NextDNS update failed.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-4",
+          "msg-5",
+          "msg-6"
+        ],
+        "quotes": [
+          "once call succeed then show a message on parent's dashboard- 'Youtube unblocked'",
+          "Rollback/error handling: if the NextDNS API call fails, the approval is reversed and the parent is notified"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Approving a Watch YouTube reward triggers a NextDNS API call from the canister to remove YouTube from the blocklist",
+        "If the API call succeeds, the reward claim status is set to approved",
+        "If the API call fails, the reward claim status is reverted to pending and an error is returned to the frontend",
+        "No NextDNS credentials are ever passed to or logged on the frontend"
+      ]
+    },
+    {
+      "id": "REQ-3",
+      "text": "After a successful YouTube unblock, set an IC canister timer for 15 minutes. When the timer fires, the canister must call the NextDNS API to re-add the YouTube domain to the blocklist and mark the reward claim as expired.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-4",
+          "msg-6"
+        ],
+        "quotes": [
+          "use the IC's built-in timer mechanism (canister timers) to automatically re-add YouTube to the blocklist after 15 minutes"
+        ]
+      },
+      "acceptanceCriteria": [
+        "A canister timer is set for 15 minutes upon successful YouTube unblock",
+        "When the timer fires, the NextDNS API is called to re-add YouTube to the blocklist",
+        "The reward claim is marked as expired after re-block",
+        "If the re-block API call fails, it is retried or logged as a canister error"
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "text": "On the parent Approvals tab, after a Watch YouTube reward is successfully approved and YouTube is unblocked, display a prominent 'YouTube Unblocked' status message or badge on that reward claim card. Show the remaining time until YouTube is re-blocked (15-minute countdown). If the approval fails due to a NextDNS error, display the error message: 'Reward approval failed — NextDNS update could not be completed. Please check your NextDNS credentials in the Settings tab and try again.'",
+      "target": "frontend",
+      "source": {
+        "messageIds": [
+          "msg-3",
+          "msg-4",
+          "msg-6"
+        ],
+        "quotes": [
+          "show a message on parent's dashboard- 'Youtube unblocked'",
+          "Reward approval failed — NextDNS update could not be completed"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Approved Watch YouTube claims show a 'YouTube Unblocked' badge/message on the approval card",
+        "A countdown timer showing remaining unblock time is visible on the card",
+        "Failed approvals show the exact error message instructing the parent to check Settings",
+        "The error message is dismissed or updated when the parent retries"
+      ]
+    },
+    {
+      "id": "REQ-5",
+      "text": "Model the reward type system in the backend to support future extensibility beyond 'Watch YouTube'. Introduce a variant or enum for reward types (e.g., `#watchYouTube`, `#watchNetflix`, `#playRoblox`) with per-type domain mappings, so new reward types can be added without restructuring the approval or timer logic.",
+      "target": "backend",
+      "source": {
+        "messageIds": [
+          "msg-4"
+        ],
+        "quotes": [
+          "Watch YouTube is the only reward type for now, later on we will add Netflix and Roblox blocking too"
+        ]
+      },
+      "acceptanceCriteria": [
+        "Reward type is represented as an extensible variant/enum in the Motoko backend",
+        "The NextDNS domain to unblock/re-block is derived from the reward type, not hardcoded inline",
+        "Adding a new reward type (Netflix, Roblox) requires only adding a new variant and domain mapping"
+      ]
+    }
+  ],
+  "constraints": [
+    "All NextDNS API calls must originate from the Motoko backend canister — never from the frontend",
+    "NextDNS credentials must only be stored in the canister, never in frontend state or localStorage",
+    "Use IC canister timers (not frontend polling) for the 15-minute re-block",
+    "Do not modify files under frontend/src/hooks/useInternetIdentity.ts, frontend/src/hooks/useActor.ts, frontend/src/main.tsx, or frontend/src/components/ui"
+  ],
+  "nonGoals": [
+    "Netflix and Roblox blocking implementation (modeled for future extension only)",
+    "Child-facing views for the unblock status",
+    "Push notifications or email alerts for re-block events",
+    "Multiple simultaneous active reward timers per family"
+  ],
+  "imageRequirements": {
+    "required": [],
+    "edits": []
+  }
+}

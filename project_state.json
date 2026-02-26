@@ -1,0 +1,87 @@
+{
+  "schemaVersion": "1.0.0",
+  "projectStateVersion": 3,
+  "summary": "A parental controls dashboard on the Internet Computer (ICP) platform. Parents can enter NextDNS Profile ID and API Key in a Settings tab, saved to a Motoko canister. A 'Watch YouTube' reward, when approved, calls the NextDNS API via the backend canister to remove YouTube from the blocklist, shows a 'YouTube Unblocked' message on the parent dashboard, and uses an IC canister timer to automatically re-add YouTube to the blocklist after 15 minutes. Reward system is modeled for future extension to Netflix and Roblox. All NextDNS API calls go through the backend canister; credentials are never exposed on the frontend.",
+  "architectural_notes": [
+    "All NextDNS API calls are made from the Motoko backend canister; credentials are never exposed on the frontend",
+    "NextDNS credentials (Profile ID + API Key) are stored and validated in the IC Motoko canister",
+    "IC built-in canister timers are used for the 15-minute re-block schedule",
+    "Reward system is modeled to be extensible for future reward types (Netflix, Roblox)"
+  ],
+  "known_issues": [
+    "Reward approval fails and is reversed when the NextDNS API call cannot be completed — parent must verify NextDNS credentials in Settings"
+  ],
+  "isFixRequest": true,
+  "existing_features": [
+    {
+      "id": "feature-store-nextdns-profile-id-and-api-key-in-the-motoko-canister-per-parent-principal-expose-update-and-query-endpoints-savenextdnscredentials-profileid-text-apikey-text-and-getnextdnscredentials-async-nextdnscredentials-the-settings-tab-on-the-parent-dashboard-must-call-these-endpoints-to-save-and-display-saved-credentials",
+      "title": "Store NextDNS Profile ID and API Key in the Motoko canister (per-parent principal). Expose update and query endpoints: `saveNextDNSCredentials(profileId: Text, apiKey: Text)` and `getNextDNSCredentials() : async ?NextDNSCredentials`. The Settings tab on the parent dashboard must call these endpoints to save and display saved credentials.",
+      "reqIds": [
+        "REQ-1"
+      ],
+      "version": 1
+    },
+    {
+      "id": "feature-on-the-parent-approvals-tab-after-a-watch-youtube-reward-is-successfully-approved-and-youtube-is-unblocked-display-a-prominent-youtube-unblocked-status-message-or-badge-on-that-reward-claim-card-show-the-remaining-time-until-youtube-is-re-blocked-15-minute-countdown-if-the-approval-fails-due-to-a-nextdns-error-display-the-error-message-reward-approval-failed-nextdns-update-could-not-be-completed-please-check-your-nextdns-credentials-in-the-settings-tab-and-try-again",
+      "title": "On the parent Approvals tab, after a Watch YouTube reward is successfully approved and YouTube is unblocked, display a prominent 'YouTube Unblocked' status message or badge on that reward claim card. Show the remaining time until YouTube is re-blocked (15-minute countdown). If the approval fails due to a NextDNS error, display the error message: 'Reward approval failed — NextDNS update could not be completed. Please check your NextDNS credentials in the Settings tab and try again.'",
+      "reqIds": [
+        "REQ-4"
+      ],
+      "version": 1
+    }
+  ],
+  "new_feature_requests": [
+    {
+      "id": "AR-1",
+      "summary": "Settings tab on parent dashboard to enter and save NextDNS Profile ID and API Key to the Motoko canister",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-2",
+      "summary": "Watch YouTube reward: when approved, canister calls NextDNS API to remove YouTube from blocklist and shows 'YouTube Unblocked' message on parent dashboard",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-3",
+      "summary": "IC canister timer to automatically re-add YouTube to the blocklist 15 minutes after reward approval",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-4",
+      "summary": "Rollback/error handling: if NextDNS API call fails, reverse the reward approval and notify the parent",
+      "reqIds": [],
+      "status": "pending"
+    },
+    {
+      "id": "AR-6",
+      "summary": "When the parent approves a 'Watch YouTube' reward claim in the Approvals tab, the backend canister must call the NextDNS API (using the stored credentials) to remove the YouTube domain from the profile's blocklist. If the API call succeeds, mark the reward claim as approved and return a success flag. If the API call fails, reverse the reward claim approval (set status back to pending) and return an error message indicating the NextDNS update failed.",
+      "reqIds": [
+        "REQ-2"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-7",
+      "summary": "After a successful YouTube unblock, set an IC canister timer for 15 minutes. When the timer fires, the canister must call the NextDNS API to re-add the YouTube domain to the blocklist and mark the reward claim as expired.",
+      "reqIds": [
+        "REQ-3"
+      ],
+      "status": "pending"
+    },
+    {
+      "id": "AR-9",
+      "summary": "Model the reward type system in the backend to support future extensibility beyond 'Watch YouTube'. Introduce a variant or enum for reward types (e.g., `#watchYouTube`, `#watchNetflix`, `#playRoblox`) with per-type domain mappings, so new reward types can be added without restructuring the approval or timer logic.",
+      "reqIds": [
+        "REQ-5"
+      ],
+      "status": "pending"
+    }
+  ],
+  "gameProjectType": "none",
+  "projectName": "Parental Controls Dashboard",
+  "clarification_mode": "instant",
+  "clarification_rounds": 0
+}

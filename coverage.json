@@ -1,0 +1,84 @@
+{
+  "kind": "coverage_report",
+  "version": "1.0",
+  "generatedAt": "2026-02-25T11:40:18.530Z",
+  "sources": {
+    "buildRequest": true,
+    "implementationPlan": true
+  },
+  "requirements": {
+    "total": 5,
+    "implemented": 2,
+    "items": [
+      {
+        "id": "REQ-1",
+        "summary": "Store NextDNS Profile ID and API Key in the Motoko canister (per-parent principal). Expose update and query endpoints: `saveNextDNSCredentials(profileId: Text, apiKey: Text)` and `getNextDNSCredentials() : async ?NextDNSCredentials`. The Settings tab on the parent dashboard must call these endpoints to save and display saved credentials.",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/ParentSettingsTab.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/ParentSettingsTab.tsx",
+          "frontend/src/hooks/useQueries.ts"
+        ]
+      },
+      {
+        "id": "REQ-2",
+        "summary": "When the parent approves a 'Watch YouTube' reward claim in the Approvals tab, the backend canister must call the NextDNS API (using the stored credentials) to remove the YouTube domain from the profile's blocklist. If the API call succeeds, mark the reward claim as approved and return a success flag. If the API call fails, reverse the reward claim approval (set status back to pending) and return an error message indicating the NextDNS update failed.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-3",
+        "summary": "After a successful YouTube unblock, set an IC canister timer for 15 minutes. When the timer fires, the canister must call the NextDNS API to re-add the YouTube domain to the blocklist and mark the reward claim as expired.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      },
+      {
+        "id": "REQ-4",
+        "summary": "On the parent Approvals tab, after a Watch YouTube reward is successfully approved and YouTube is unblocked, display a prominent 'YouTube Unblocked' status message or badge on that reward claim card. Show the remaining time until YouTube is re-blocked (15-minute countdown). If the approval fails due to a NextDNS error, display the error message: 'Reward approval failed — NextDNS update could not be completed. Please check your NextDNS credentials in the Settings tab and try again.'",
+        "status": "implemented",
+        "plannedFiles": [
+          "frontend/src/pages/ParentApprovalsTab.tsx",
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/components/TimedRewardTimer.tsx"
+        ],
+        "matchedFiles": [
+          "frontend/src/pages/ParentApprovalsTab.tsx",
+          "frontend/src/hooks/useQueries.ts",
+          "frontend/src/components/TimedRewardTimer.tsx"
+        ]
+      },
+      {
+        "id": "REQ-5",
+        "summary": "Model the reward type system in the backend to support future extensibility beyond 'Watch YouTube'. Introduce a variant or enum for reward types (e.g., `#watchYouTube`, `#watchNetflix`, `#playRoblox`) with per-type domain mappings, so new reward types can be added without restructuring the approval or timer logic.",
+        "status": "unknown",
+        "plannedFiles": [],
+        "matchedFiles": []
+      }
+    ]
+  },
+  "changedFiles": [
+    "backend/main.mo",
+    "backend/migration.mo",
+    "build-request.json",
+    "feature_evidence.json",
+    "frontend-file-summaries.txt",
+    "frontend-implementation-plan.json",
+    "frontend/src/backend.d.ts",
+    "frontend/src/backend.ts",
+    "frontend/src/components/TimedRewardTimer.tsx",
+    "frontend/src/declarations/backend.did.d.ts",
+    "frontend/src/declarations/backend.did.js",
+    "frontend/src/hooks/useQueries.ts",
+    "frontend/src/pages/ParentApprovalsTab.tsx",
+    "frontend/src/pages/ParentSettingsTab.tsx",
+    "project_state.json",
+    "scratch/component-selection.json",
+    "spec.md",
+    "spec_vs_diff_report.json"
+  ]
+}

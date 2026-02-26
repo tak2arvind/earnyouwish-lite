@@ -1,0 +1,55 @@
+{
+  "kind": "implementation_plan",
+  "version": "1.0",
+  "title": "Fix NextDNS reward approval flow with backend API calls and canister timers",
+  "requirements": [
+    {
+      "id": "REQ-1",
+      "summary": "Add Settings tab UI for storing and displaying NextDNS credentials",
+      "acceptanceCriteria": [
+        "Parent can enter and save NextDNS Profile ID and API Key from the Settings tab",
+        "Saved credentials persist in the canister across sessions",
+        "Credentials are never sent to or stored on the frontend beyond form state"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/ParentSettingsTab.tsx",
+          "operation": "modify",
+          "description": "Add a new section with a form to capture NextDNS Profile ID and API Key. Include input fields for profileId (text) and apiKey (password/text). On mount, call getNextDNSCredentials() to populate the form if credentials exist. On submit, call saveNextDNSCredentials(apiKey, profileId) and show a success toast. Include helper text explaining that these credentials enable automated YouTube blocking/unblocking. Clear form state after successful save."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Add useGetNextDNSCredentials query hook that calls actor.getNextDNSCredentials() with queryKey ['nextDNSCredentials']. Add useSaveNextDNSCredentials mutation hook that calls actor.saveNextDNSCredentials(apiKey, profileId), invalidates ['nextDNSCredentials'] on success, and shows a success toast. Ensure both hooks are only enabled when actor is available."
+        }
+      ]
+    },
+    {
+      "id": "REQ-4",
+      "summary": "Display YouTube unblock status, countdown timer, and error messages on the Approvals tab",
+      "acceptanceCriteria": [
+        "Approved Watch YouTube claims show a 'YouTube Unblocked' badge/message on the approval card",
+        "A countdown timer showing remaining unblock time is visible on the card",
+        "Failed approvals show the exact error message instructing the parent to check Settings",
+        "The error message is dismissed or updated when the parent retries"
+      ],
+      "file_operations": [
+        {
+          "path": "frontend/src/pages/ParentApprovalsTab.tsx",
+          "operation": "modify",
+          "description": "In the reward claims approval section, add conditional rendering for YouTube unblock status. For claims with status 'Approved' and rewardType 'watchYouTube', display a prominent 'YouTube Unblocked' badge (use a green background with white text). Below the badge, render the TimedRewardTimer component passing the claim object. On approval action error, catch the backend error message and display it in a toast or inline alert. If the error message contains 'NextDNS', show: 'Reward approval failed — NextDNS update could not be completed. Please check your NextDNS credentials in the Settings tab and try again.' Use the existing toast system for error display."
+        },
+        {
+          "path": "frontend/src/hooks/useQueries.ts",
+          "operation": "modify",
+          "description": "Update useApproveRewardClaim mutation to handle backend errors gracefully. On error, extract the error message from the caught exception and pass it to the onError callback or expose it via mutation.error. Ensure the error message is user-friendly and preserved for display in the UI. Invalidate ['rewardClaims'] on both success and error to refresh the list."
+        },
+        {
+          "path": "frontend/src/components/TimedRewardTimer.tsx",
+          "operation": "modify",
+          "description": "Update the countdown timer component to accept a RewardClaim object as a prop. Calculate remaining time using claim.startTime and claim.reward.durationSeconds (default to 15 minutes if not set). Display the countdown in MM:SS format. When the timer reaches zero, automatically call the backend to mark the claim as expired (if not already expired) and remove domains from the NextDNS allowlist using the utility functions in frontend/src/utils/nextdns.ts. Show a toast notification when the timer expires. Handle edge cases where startTime is null or the claim is already expired."
+        }
+      ]
+    }
+  ]
+}
